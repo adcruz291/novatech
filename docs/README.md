@@ -38,6 +38,7 @@ Planificación (no implementada) para convertir la demo en un panel admin:
 
 | Tema | Archivo |
 |------|---------|
+| Requisitos y arranque en Linux, macOS y Windows | [`../AGENTS.md`](../AGENTS.md) |
 | Configuración de servicios, red y healthchecks | [`../podman-compose.yml`](../podman-compose.yml) |
 | Variables de entorno | [`../.env.example`](../.env.example) |
 | Pool PostgreSQL | [`../ms-auth/src/app.module.ts`](../ms-auth/src/app.module.ts) |

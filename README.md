@@ -7,6 +7,10 @@ Incluye autenticación JWT con roles, catálogo con imágenes, registro de venta
 con descuento de stock y documentación completa de la red de contenedores y los
 pools de conexión.
 
+> ¿Eres un agente de IA o vienes de otro sistema operativo? Empieza por
+> [`AGENTS.md`](AGENTS.md): tiene los requisitos y comandos para Linux, macOS y
+> Windows (WSL2).
+
 ---
 
 ## Arquitectura
@@ -155,6 +159,7 @@ para las peticiones del servidor de Next.js.
 
 | Documento | Contenido |
 |-----------|-----------|
+| [`AGENTS.md`](AGENTS.md) | Guía para agentes de IA: requisitos y arranque en Linux, macOS y Windows (WSL2), problemas frecuentes y reglas del proyecto. |
 | [`docs/redes-containerfiles-y-pools.md`](docs/redes-containerfiles-y-pools.md) | Comunicación entre contenedores, red propia de Podman, DNS interno, `Containerfile`/`Dockerfile`, `EXPOSE` vs `ports`, acceso desde la LAN y pools de TypeORM/Mongoose con diagnóstico. |
 | [`docs/plan-admin.md`](docs/plan-admin.md) | Plan del CRUD y dashboard de administración: guards por rol, productos, ventas, KPIs y usuarios. |
 
@@ -175,6 +180,7 @@ para las peticiones del servidor de Next.js.
 │   └── plan-admin.md                    # Plan de administración
 ├── scripts/seed.sh                      # Ejecuta ambos seeders
 ├── podman-compose.yml                   # Servicios, red y healthchecks
+├── AGENTS.md                            # Guía de arranque por SO para agentes
 ├── .env.example
 └── README.md
 ```

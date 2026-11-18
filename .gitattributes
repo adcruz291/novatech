@@ -1,0 +1,10 @@
+# Normalizar finales de línea: el repo se usa en Linux, macOS y Windows.
+* text=auto
+
+# Scripts y configuración deben conservar LF para funcionar en WSL/Git Bash.
+*.sh          text eol=lf
+*.yml         text eol=lf
+*.yaml        text eol=lf
+Dockerfile    text eol=lf
+Containerfile text eol=lf
+*.md          text eol=lf
