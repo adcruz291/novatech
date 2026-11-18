@@ -1,0 +1,21 @@
+# Dependencias y artefactos de build
+node_modules/
+dist/
+coverage/
+.next/
+out/
+
+# Variables de entorno con credenciales
+.env
+.env.*
+!.env.example
+
+# Logs y temporales
+*.log
+npm-debug.log*
+.podman/
+
+# Editores / sistema
+.DS_Store
+.idea/
+.vscode/

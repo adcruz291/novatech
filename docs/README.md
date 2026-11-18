@@ -1,0 +1,46 @@
+# Documentación — NovaTech
+
+Índice de la documentación técnica del proyecto.
+
+## Guías
+
+### [Redes, Containerfiles y pools de conexión](redes-containerfiles-y-pools.md)
+
+Cómo se comunican los contenedores y cómo configurarlos correctamente.
+
+- Modelo mental: Containerfile vs. red vs. Compose vs. app.
+- Topología del stack y diagrama.
+- Red propia de Podman (`ecommerce-net`), DNS interno y nombres de servicio.
+- `EXPOSE` vs. `ports` y publicación de puertos.
+- Orden de arranque con `depends_on` + healthchecks.
+- Crear la red y los contenedores manualmente con `podman run`.
+- Rootless, `host.containers.internal` y acceso desde otra computadora.
+- Reglas de los Containerfiles y ejemplo completo.
+- Pools de conexión:
+  - `ms-auth`: TypeORM + `pg` (`DB_POOL_*`).
+  - `ms-catalog`: Mongoose + driver de MongoDB (`MONGO_POOL_*`).
+  - `frontend`: pools HTTP del navegador y de Next.js.
+- Diagnóstico de red, DNS, puertos y conexiones activas.
+- Checklist para añadir un servicio nuevo.
+
+### [Plan de CRUD y dashboard de administración](plan-admin.md)
+
+Planificación (no implementada) para convertir la demo en un panel admin:
+
+- Autorización por roles y guards JWT.
+- CRUD de productos con filtros y paginación.
+- Dashboard con KPIs, ventas y stock bajo.
+- Gestión de usuarios y cambio de rol.
+- Endurecimiento: rate limiting, CORS, refresh tokens, auditoría.
+- Orden de implementación, API propuesta y criterios de aceptación.
+
+## Referencias rápidas
+
+| Tema | Archivo |
+|------|---------|
+| Configuración de servicios, red y healthchecks | [`../podman-compose.yml`](../podman-compose.yml) |
+| Variables de entorno | [`../.env.example`](../.env.example) |
+| Pool PostgreSQL | [`../ms-auth/src/app.module.ts`](../ms-auth/src/app.module.ts) |
+| Pool MongoDB | [`../ms-catalog/src/app.module.ts`](../ms-catalog/src/app.module.ts) |
+| URLs internas y públicas del frontend | [`../frontend/src/lib/api.ts`](../frontend/src/lib/api.ts) |
+| Arranque y credenciales | [`../README.md`](../README.md) |
