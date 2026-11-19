@@ -23,6 +23,19 @@ Cómo se comunican los contenedores y cómo configurarlos correctamente.
 - Diagnóstico de red, DNS, puertos y conexiones activas.
 - Checklist para añadir un servicio nuevo.
 
+### [Taller: red de contenedores, Podman y GitHub Actions (PDF)](red-de-contenedores-novatech.pdf)
+
+Guía paso a paso para la demostración en clase (versión editable en
+[HTML](red-de-contenedores-novatech.html)):
+
+- Arquitectura y mapa de la red `ecommerce-net`.
+- Containerfiles con énfasis en escucha (`0.0.0.0`) y puertos (`EXPOSE`).
+- Orquestación con énfasis en red, DNS por servicio y publicación de puertos.
+- Pasos para levantar y verificar el stack.
+- Ubicación y evidencia de los pools de conexión de ambos microservicios.
+- Workflows de GitHub Actions (CI sobre la red Podman y merge manual a `main`).
+- Guion Git de la demo y despliegue opcional.
+
 ### [Plan de CRUD y dashboard de administración](plan-admin.md)
 
 Planificación (no implementada) para convertir la demo en un panel admin:

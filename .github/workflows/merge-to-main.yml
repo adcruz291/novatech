@@ -1,0 +1,48 @@
+name: Merge manual a main
+
+on:
+  workflow_dispatch:
+    inputs:
+      source_branch:
+        description: 'Rama origen a integrar en main'
+        required: true
+        default: 'demo/ci-integration'
+      target_branch:
+        description: 'Rama destino'
+        required: true
+        default: 'main'
+
+permissions:
+  contents: write   # necesario para empujar el commit de merge
+
+jobs:
+  merge:
+    name: Merge ${{ inputs.source_branch }} -> ${{ inputs.target_branch }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Validar ramas
+        run: |
+          if [ "${{ inputs.source_branch }}" = "${{ inputs.target_branch }}" ]; then
+            echo "::error::La rama origen y la rama destino deben ser distintas"
+            exit 1
+          fi
+
+      - name: Checkout de la rama destino (historial completo)
+        uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+          ref: ${{ inputs.target_branch }}
+
+      - name: Configurar Git
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+      - name: Merge sin fast-forward
+        run: |
+          git fetch origin "${{ inputs.source_branch }}"
+          git merge --no-ff "origin/${{ inputs.source_branch }}" \
+            -m "Merge branch '${{ inputs.source_branch }}' into ${{ inputs.target_branch }}"
+
+      - name: Push a la rama destino
+        run: git push origin "HEAD:${{ inputs.target_branch }}"

@@ -1,0 +1,1234 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8" />
+<title>NovaTech — Taller de contenedores Podman, red e integración con GitHub Actions</title>
+<style>
+  @page {
+    size: A4;
+    margin: 17mm 16mm 18mm 16mm;
+    @bottom-left {
+      content: "NovaTech · Taller de Sistemas Operativos";
+      font-family: "DejaVu Sans", sans-serif;
+      font-size: 8pt;
+      color: #6b7785;
+    }
+    @bottom-right {
+      content: "Página " counter(page) " de " counter(pages);
+      font-family: "DejaVu Sans", sans-serif;
+      font-size: 8pt;
+      color: #6b7785;
+    }
+  }
+  @page cover {
+    margin: 0;
+    @bottom-left { content: none; }
+    @bottom-right { content: none; }
+  }
+
+  * { box-sizing: border-box; }
+  html { font-size: 10pt; }
+  body {
+    margin: 0;
+    color: #1b2733;
+    font-family: "DejaVu Sans", sans-serif;
+    line-height: 1.5;
+  }
+
+  h1, h2, h3, h4 { color: #0b2b45; line-height: 1.2; }
+  h2 {
+    font-size: 16pt;
+    margin: 0 0 4mm 0;
+    padding-bottom: 2mm;
+    border-bottom: 1.6pt solid #0f766e;
+  }
+  h3 { font-size: 12pt; margin: 7mm 0 2mm 0; color: #113a5c; }
+  h4 { font-size: 10.5pt; margin: 5mm 0 1.5mm 0; color: #0f4c5c; }
+  p { margin: 2.2mm 0; }
+  ul, ol { margin: 2mm 0 2mm 5mm; padding: 0; }
+  li { margin: 1.1mm 0; }
+  a { color: #0b5cad; text-decoration: none; }
+  strong { color: #0b2b45; }
+
+  .muted { color: #5b6773; }
+  .small { font-size: 8.7pt; }
+
+  /* Portada */
+  .cover {
+    page: cover;
+    height: 297mm;
+    background: #0b2b45;
+    color: #ffffff;
+    padding: 34mm 22mm 22mm 22mm;
+    page-break-after: always;
+  }
+  .cover .eyebrow {
+    font-size: 9pt;
+    letter-spacing: 2.4pt;
+    text-transform: uppercase;
+    color: #7dd3c7;
+    margin-bottom: 8mm;
+  }
+  .cover h1 {
+    color: #ffffff;
+    font-size: 34pt;
+    margin: 0 0 4mm 0;
+    letter-spacing: -0.5pt;
+  }
+  .cover .subtitle {
+    font-size: 14pt;
+    color: #cfe3f2;
+    line-height: 1.4;
+    margin: 0 0 12mm 0;
+    max-width: 150mm;
+  }
+  .cover .rule {
+    width: 38mm;
+    height: 2.4mm;
+    background: #14b8a6;
+    margin: 0 0 12mm 0;
+  }
+  .cover .meta {
+    border-top: 0.6pt solid #2e5675;
+    padding-top: 6mm;
+    font-size: 9.5pt;
+    color: #cfe3f2;
+  }
+  .cover .meta table { width: 100%; border-collapse: collapse; }
+  .cover .meta td { padding: 1.6mm 0; vertical-align: top; }
+  .cover .meta td.k { color: #7dd3c7; width: 38mm; }
+  .cover .badges { margin-top: 14mm; }
+  .cover .badge {
+    display: inline-block;
+    border: 0.8pt solid #2e5675;
+    background: #123a5c;
+    color: #d9ecf8;
+    border-radius: 4mm;
+    padding: 2mm 4mm;
+    font-size: 8.5pt;
+    margin: 0 2mm 2mm 0;
+  }
+
+  /* Secciones */
+  .section { page-break-before: always; }
+  .section.tight { page-break-before: auto; }
+
+  /* Cajas */
+  .lead {
+    background: #eef6f4;
+    border-left: 4pt solid #0f766e;
+    padding: 3.5mm 4.5mm;
+    border-radius: 1.5mm;
+    margin: 4mm 0;
+  }
+  .note {
+    background: #fff8e6;
+    border-left: 4pt solid #b45309;
+    padding: 3.5mm 4.5mm;
+    border-radius: 1.5mm;
+    margin: 4mm 0;
+  }
+  .warn {
+    background: #fdecec;
+    border-left: 4pt solid #b91c1c;
+    padding: 3.5mm 4.5mm;
+    border-radius: 1.5mm;
+    margin: 4mm 0;
+  }
+  .ok {
+    background: #ecfdf3;
+    border-left: 4pt solid #15803d;
+    padding: 3.5mm 4.5mm;
+    border-radius: 1.5mm;
+    margin: 4mm 0;
+  }
+  .box-title { display: block; font-weight: bold; margin-bottom: 1.2mm; color: #0b2b45; }
+
+  /* Pasos */
+  .step {
+    border: 0.7pt solid #cfd9e2;
+    border-left: 4pt solid #0b5cad;
+    border-radius: 1.5mm;
+    padding: 3mm 4mm;
+    margin: 4mm 0;
+    background: #fbfcfd;
+    page-break-inside: avoid;
+  }
+  .step .n {
+    display: inline-block;
+    background: #0b5cad;
+    color: #fff;
+    font-weight: bold;
+    font-size: 8.5pt;
+    border-radius: 3mm;
+    padding: 0.8mm 3mm;
+    margin-right: 2mm;
+  }
+  .step .t { font-weight: bold; color: #0b2b45; }
+  .step p { margin: 1.8mm 0; }
+
+  /* Tablas */
+  table.data {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 3mm 0 4mm 0;
+    font-size: 8.9pt;
+    page-break-inside: avoid;
+  }
+  table.data th, table.data td {
+    border: 0.6pt solid #c7d2dc;
+    padding: 1.8mm 2.2mm;
+    vertical-align: top;
+    text-align: left;
+  }
+  table.data th {
+    background: #e8eef4;
+    color: #0b2b45;
+    font-size: 8.7pt;
+  }
+  table.data tr:nth-child(even) td { background: #f8fafc; }
+
+  /* Código */
+  pre {
+    margin: 2.5mm 0 3.5mm 0;
+    padding: 3mm 3.5mm;
+    background: #f6f8fa;
+    border: 0.6pt solid #cfd9e2;
+    border-left: 2.5pt solid #64748b;
+    border-radius: 1.2mm;
+    font-family: "DejaVu Sans Mono", monospace;
+    font-size: 7.6pt;
+    line-height: 1.38;
+    white-space: pre-wrap;
+    color: #1f2937;
+  }
+  pre code { font-family: inherit; }
+  code {
+    font-family: "DejaVu Sans Mono", monospace;
+    font-size: 8.4pt;
+    background: #eef2f6;
+    color: #0b3d5c;
+    padding: 0.2mm 1.2mm;
+    border-radius: 0.8mm;
+  }
+  pre code { background: none; padding: 0; font-size: inherit; color: inherit; }
+
+  /* Resaltados sobre código claro */
+  .net {
+    background: #fff1b8;
+    color: #5a4300;
+    border-radius: 0.6mm;
+  }
+  .port {
+    background: #c9f0fb;
+    color: #064e5c;
+    border-radius: 0.6mm;
+  }
+  .pool {
+    background: #d3f7dd;
+    color: #14532d;
+    border-radius: 0.6mm;
+  }
+  .legend { margin: 3mm 0; }
+  .legend .chip {
+    display: inline-block;
+    padding: 1mm 2.6mm;
+    border-radius: 1.2mm;
+    margin: 0 2mm 1.5mm 0;
+    font-size: 8.3pt;
+  }
+
+  /* Diagrama */
+  .diagram {
+    background: #f8fafc;
+    border: 0.8pt dashed #94a3b8;
+    border-radius: 1.5mm;
+    padding: 3.5mm 4mm;
+    font-family: "DejaVu Sans Mono", monospace;
+    font-size: 7.4pt;
+    line-height: 1.32;
+    white-space: pre;
+    overflow: hidden;
+    margin: 3mm 0 4mm 0;
+  }
+
+  /* Tarjetas resumen */
+  table.cards { width: 100%; border-collapse: separate; border-spacing: 2.5mm 0; margin: 3mm 0; }
+  table.cards td {
+    width: 25%;
+    vertical-align: top;
+    background: #f1f5f9;
+    border: 0.6pt solid #d5dfe8;
+    border-top: 2.5pt solid #0f766e;
+    border-radius: 1.2mm;
+    padding: 3mm;
+    font-size: 8.4pt;
+  }
+  table.cards .num { font-size: 16pt; font-weight: bold; color: #0f766e; display: block; }
+
+  .toc td { padding: 1.5mm 0; border-bottom: 0.5pt dotted #c7d2dc; font-size: 9.4pt; }
+  .toc td.n { width: 10mm; color: #0f766e; font-weight: bold; }
+
+  footer.final {
+    margin-top: 8mm;
+    border-top: 0.6pt solid #c7d2dc;
+    padding-top: 3mm;
+    color: #5b6773;
+    font-size: 8.5pt;
+  }
+</style>
+</head>
+<body>
+
+<!-- ================= PORTADA ================= -->
+<div class="cover">
+  <div class="eyebrow">Taller · Sistemas Operativos</div>
+  <h1>NovaTech</h1>
+  <div class="rule"></div>
+  <div class="subtitle">
+    Contenedores Podman, red de contenedores para comunicación local,
+    integración continua con GitHub Actions y despliegue.
+  </div>
+  <div class="badges">
+    <span class="badge">Podman 5+</span>
+    <span class="badge">Red bridge ecommerce-net</span>
+    <span class="badge">GitHub Actions (CI/CD)</span>
+    <span class="badge">Demo académica</span>
+  </div>
+  <div class="meta">
+    <table>
+      <tr><td class="k">Proyecto</td><td>NovaTech — e-commerce con microservicios (NestJS + Next.js)</td></tr>
+      <tr><td class="k">Repositorio</td><td>github.com/adcruz291/novatech</td></tr>
+      <tr><td class="k">Componentes</td><td>frontend · ms-auth · ms-catalog · PostgreSQL · MongoDB</td></tr>
+      <tr><td class="k">Alcance</td><td>Red de contenedores e integración; despliegue opcional</td></tr>
+      <tr><td class="k">Documento</td><td>Guía paso a paso con evidencia y workflows listos</td></tr>
+    </table>
+  </div>
+</div>
+
+<!-- ================= CONTENIDO ================= -->
+<div class="section">
+  <h2>Contenido y objetivo del taller</h2>
+
+  <div class="lead">
+    <span class="box-title">Qué se va a demostrar</span>
+    Una aplicación de microservicios ejecutada en <strong>contenedores Podman</strong> que se comunican
+    por una <strong>red bridge propia</strong> (<code>ecommerce-net</code>) usando nombres de servicio,
+    validada automáticamente en <strong>GitHub Actions</strong> y lista para desplegar. Se incluyen los
+    <strong>Containerfiles</strong>, la orquestación con énfasis en <strong>red y puertos</strong>, la
+    ubicación de los <strong>pools de conexión</strong> de cada microservicio y los <strong>workflows</strong>
+    de CI y de merge manual.
+  </div>
+
+  <table class="toc">
+    <tr><td class="n">1</td><td>Requisitos del entorno</td></tr>
+    <tr><td class="n">2</td><td>Arquitectura y mapa de la red</td></tr>
+    <tr><td class="n">3</td><td>Containerfiles (puertos y escucha)</td></tr>
+    <tr><td class="n">4</td><td>Orquestación: red Podman y publicación de puertos</td></tr>
+    <tr><td class="n">5</td><td>Procedimiento paso a paso para levantar la red</td></tr>
+    <tr><td class="n">6</td><td>Pools de conexión: ubicación y evidencia</td></tr>
+    <tr><td class="n">7</td><td>GitHub Actions: CI y merge manual</td></tr>
+    <tr><td class="n">8</td><td>Demostración Git: rama, commit, PR y merge</td></tr>
+    <tr><td class="n">9</td><td>Problemas frecuentes y solución</td></tr>
+    <tr><td class="n">10</td><td>Despliegue (opcional, si hay tiempo)</td></tr>
+    <tr><td class="n">11</td><td>Checklist de la demo</td></tr>
+  </table>
+
+  <div class="legend">
+    <strong>Leyenda usada en los listados:</strong><br />
+    <span class="chip net">red / DNS interno / nombre de servicio</span>
+    <span class="chip port">puerto / publicación / exposición</span>
+    <span class="chip pool">pool de conexiones</span>
+  </div>
+
+  <div class="note">
+    <span class="box-title">Nota sobre el alcance</span>
+    La demo prioriza la <strong>red de contenedores</strong> y la <strong>integración con GitHub Actions</strong>.
+    El <strong>despliegue</strong> se documenta al final como plan opcional, porque puede no alcanzar el tiempo.
+    No es un entorno de producción real: se aceptan reinicios, <em>cold starts</em> y límites de planes gratuitos.
+  </div>
+</div>
+
+<!-- ================= 1. REQUISITOS ================= -->
+<div class="section">
+  <h2>1. Requisitos del entorno</h2>
+
+  <p>Todo se construye y ejecuta dentro de contenedores: <strong>no se necesita Node.js, npm, PostgreSQL ni MongoDB en el host</strong>.</p>
+
+  <table class="data">
+    <thead>
+      <tr><th style="width:38mm">Herramienta</th><th style="width:30mm">Versión mínima</th><th>Para qué</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>Podman</td><td>5.0</td><td>Motor de contenedores (rootless)</td></tr>
+      <tr><td><code>podman-compose</code></td><td>1.6</td><td>Orquestación (o <code>podman compose</code>)</td></tr>
+      <tr><td>Git</td><td>reciente</td><td>Clonar y versionar</td></tr>
+      <tr><td>Recursos</td><td>~4 GB RAM · 3 GB disco</td><td>Imágenes y builds</td></tr>
+      <tr><td>Puertos libres</td><td>3000, 3001, 3002, 5432, 27017</td><td>Publicación hacia el host</td></tr>
+    </tbody>
+  </table>
+
+  <h3>1.1 Comprobación inicial</h3>
+  <pre><code>podman --version
+podman-compose --version      # alternativa: podman compose version
+podman info --format '{{.Host.OS}}/{{.Host.Arch}}'
+git --version</code></pre>
+
+  <div class="ok">
+    <span class="box-title">Resultado esperado en la demo</span>
+    Podman y Compose responden con su versión. Si <code>podman-compose</code> no existe, usar
+    <code>podman compose</code> (proveedor integrado) o instalar el paquete correspondiente.
+  </div>
+
+  <h3>1.2 Preparar variables de entorno</h3>
+  <div class="step">
+    <span class="n">Paso</span><span class="t">Crear el archivo <code>.env</code></span>
+    <pre><code>cp .env.example .env</code></pre>
+    <p class="small muted">Define puertos, credenciales, <code>CORS_ORIGIN</code> y parámetros de pools. El archivo <code>.env</code> no se versiona.</p>
+  </div>
+</div>
+
+<!-- ================= 2. ARQUITECTURA ================= -->
+<div class="section">
+  <h2>2. Arquitectura y mapa de la red</h2>
+
+  <p>Cinco contenedores, una red bridge dedicada. La <strong>comunicación interna</strong> usa nombres de servicio; los <code>ports</code> solo publican hacia el host.</p>
+
+  <div class="diagram">                    Navegador
+                http://localhost:3000
+                          │
+                          ▼
+┌───────────────────────────────────────────────────────────────┐
+│ <span class="net">Red Podman: ecommerce-net (bridge)</span>                            │
+│                                                               │
+│  frontend :3000 ── fetch SSR ──► <span class="net">ms-catalog</span> :3002           │
+│      │                                  │                     │
+│      │ login (navegador)                │                     │
+│      ▼                                  ▼                     │
+│  <span class="net">ms-auth</span> :3001 ──────────► <span class="net">auth-db</span> :5432                      │
+│                          (PostgreSQL)                         │
+│                                                               │
+│                       <span class="net">catalog-db</span> :27017 (MongoDB) ◄──────────┘
+└───────────────────────────────────────────────────────────────┘</div>
+
+  <table class="data">
+    <thead>
+      <tr><th>Servicio</th><th>Tecnología</th><th>Puerto contenedor</th><th>Puerto host</th><th>Función</th></tr>
+    </thead>
+    <tbody>
+      <tr><td><code>frontend</code></td><td>Next.js 16</td><td><span class="port">3000</span></td><td><span class="port">3000</span></td><td>Tienda, login y flujo de compra</td></tr>
+      <tr><td><code>ms-auth</code></td><td>NestJS + TypeORM</td><td><span class="port">3001</span></td><td><span class="port">3001</span></td><td>Registro, login y JWT</td></tr>
+      <tr><td><code>ms-catalog</code></td><td>NestJS + Mongoose</td><td><span class="port">3002</span></td><td><span class="port">3002</span></td><td>Productos y ventas</td></tr>
+      <tr><td><code>auth-db</code></td><td>PostgreSQL 16</td><td><span class="port">5432</span></td><td><span class="port">5432</span></td><td>Usuarios</td></tr>
+      <tr><td><code>catalog-db</code></td><td>MongoDB 7</td><td><span class="port">27017</span></td><td><span class="port">27017</span></td><td>Catálogo y ventas</td></tr>
+    </tbody>
+  </table>
+
+  <h3>2.1 Resolución de nombres dentro de la red</h3>
+  <table class="data">
+    <thead><tr><th>Origen</th><th>Destino</th><th>Cómo se configura</th><th>Valor</th></tr></thead>
+    <tbody>
+      <tr><td><code>ms-auth</code></td><td><code>auth-db</code></td><td>Variables de entorno</td><td><code>DB_HOST=auth-db</code></td></tr>
+      <tr><td><code>ms-catalog</code></td><td><code>catalog-db</code></td><td>Variables de entorno</td><td><code>MONGO_HOST=catalog-db</code></td></tr>
+      <tr><td><code>frontend</code> (SSR)</td><td><code>ms-catalog</code></td><td>Variable de runtime</td><td><code>CATALOG_API_URL=http://ms-catalog:3002</code></td></tr>
+      <tr><td>Navegador</td><td><code>ms-auth</code> / <code>ms-catalog</code></td><td><code>NEXT_PUBLIC_*</code> (build)</td><td><code>http://localhost:3001</code> y <code>:3002</code></td></tr>
+    </tbody>
+  </table>
+
+  <div class="note small">
+    <span class="box-title">Regla de oro</span>
+    Entre contenedores nunca se usa <code>localhost</code>: se usa el nombre de servicio, que el DNS de <code>ecommerce-net</code> resuelve. Los puertos publicados solo sirven para acceder desde el host o la LAN.
+  </div>
+</div>
+
+<!-- ================= 3. CONTAINERFILES ================= -->
+<div class="section">
+  <h2>3. Containerfiles (puertos y escucha)</h2>
+
+  <p>No se incluye código de los frameworks. Se muestran los <strong>Containerfiles</strong> completos, resaltando la escucha (<code>HOSTNAME</code>) y la exposición de puertos (<code>EXPOSE</code>). El puerto efectivo de los backends se toma de <code>PORT</code> en tiempo de ejecución.</p>
+
+  <h3>3.1 <code>frontend/Dockerfile</code></h3>
+  <pre><code># Etapa 1: dependencias
+FROM docker.io/library/node:22-alpine AS deps
+WORKDIR /app
+COPY package.json package-lock.json ./
+RUN npm ci
+
+# Etapa 2: compilación de Next.js
+FROM docker.io/library/node:22-alpine AS builder
+WORKDIR /app
+ENV NEXT_TELEMETRY_DISABLED=1
+
+COPY --from=deps /app/node_modules ./node_modules
+COPY . .
+
+# Las variables NEXT_PUBLIC_* se incrustan en el bundle del navegador
+ARG NEXT_PUBLIC_AUTH_API_URL=http://localhost:3001
+ARG NEXT_PUBLIC_CATALOG_API_URL=http://localhost:3002
+ENV NEXT_PUBLIC_AUTH_API_URL=$NEXT_PUBLIC_AUTH_API_URL
+ENV NEXT_PUBLIC_CATALOG_API_URL=$NEXT_PUBLIC_CATALOG_API_URL
+
+RUN npm run build
+
+# Etapa 3: imagen final con el servidor standalone de Next.js
+FROM docker.io/library/node:22-alpine AS runner
+WORKDIR /app
+ENV NODE_ENV=production
+ENV NEXT_TELEMETRY_DISABLED=1
+<span class="port">ENV PORT=3000</span>
+<span class="port">ENV HOSTNAME=0.0.0.0</span>
+
+COPY --from=builder /app/public ./public
+COPY --from=builder --chown=node:node /app/.next/standalone ./
+COPY --from=builder --chown=node:node /app/.next/static ./.next/static
+
+USER node
+<span class="port">EXPOSE 3000</span>
+CMD ["node", "server.js"]</code></pre>
+
+  <p class="small muted"><strong>Lectura:</strong> el servidor escucha en <span class="port">0.0.0.0:3000</span>, por lo que es alcanzable tanto desde la red como desde el puerto publicado. <code>EXPOSE</code> documenta el puerto del contenedor; la publicación real la define Compose. Las <code>NEXT_PUBLIC_*</code> se fijan en <strong>build</strong>.</p>
+
+  <h3>3.2 <code>ms-auth/Dockerfile</code></h3>
+  <pre><code># Etapa 1: dependencias completas (incluye devDependencies para compilar)
+FROM docker.io/library/node:22-alpine AS deps
+WORKDIR /app
+COPY package.json package-lock.json ./
+RUN npm ci
+
+# Etapa 2: compilación de TypeScript
+FROM deps AS build
+COPY nest-cli.json tsconfig.json tsconfig.build.json ./
+COPY src ./src
+RUN npm run build
+
+# Etapa 3: imagen final, solo dependencias de producción
+FROM docker.io/library/node:22-alpine AS production
+ENV NODE_ENV=production
+WORKDIR /app
+COPY package.json package-lock.json ./
+RUN npm ci --omit=dev &amp;&amp; npm cache clean --force
+COPY --from=build /app/dist ./dist
+USER node
+<span class="port">EXPOSE 3001</span>
+CMD ["node", "dist/main.js"]</code></pre>
+
+  <h3>3.3 <code>ms-catalog/Dockerfile</code></h3>
+  <pre><code># Etapa 1: dependencias completas (incluye devDependencies para compilar)
+FROM docker.io/library/node:22-alpine AS deps
+WORKDIR /app
+COPY package.json package-lock.json ./
+RUN npm ci
+
+# Etapa 2: compilación de TypeScript
+FROM deps AS build
+COPY nest-cli.json tsconfig.json tsconfig.build.json ./
+COPY src ./src
+RUN npm run build
+
+# Etapa 3: imagen final, solo dependencias de producción
+FROM docker.io/library/node:22-alpine AS production
+ENV NODE_ENV=production
+WORKDIR /app
+COPY package.json package-lock.json ./
+RUN npm ci --omit=dev &amp;&amp; npm cache clean --force
+COPY --from=build /app/dist ./dist
+USER node
+<span class="port">EXPOSE 3002</span>
+CMD ["node", "dist/main.js"]</code></pre>
+
+  <div class="ok small">
+    <span class="box-title">Idea para explicar</span>
+    Ambos microservicios se ejecutan como usuario no root y exponen su puerto interno
+    (<span class="port">3001</span> y <span class="port">3002</span>). El <em>binding</em> a <code>0.0.0.0</code>
+    está en el arranque de la aplicación (<code>PORT</code>), lo que permite que el tráfico cruce la red y el puerto publicado.
+  </div>
+</div>
+
+<!-- ================= 4. COMPOSE ================= -->
+<div class="section">
+  <h2>4. Orquestación: red Podman y publicación de puertos</h2>
+
+  <p>Archivo <code>podman-compose.yml</code>. Se resalta la <strong>red</strong> (<code>ecommerce-net</code>), la unión de cada servicio, la <strong>publicación de puertos</strong>, el uso de <strong>nombres de servicio como host</strong> y el orden de arranque por salud.</p>
+
+  <pre><code>name: ecommerce
+
+services:
+  auth-db:
+    image: docker.io/library/postgres:16-alpine
+    container_name: ecommerce-auth-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-ecommerce_auth}
+      POSTGRES_USER: ${POSTGRES_USER:-ecommerce}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-ecommerce_pass}
+    <span class="port">ports:</span>
+      <span class="port">- "${POSTGRES_PORT:-5432}:5432"</span>
+    volumes:
+      - auth-db-data:/var/lib/postgresql/data
+    <span class="net">networks:</span>
+      <span class="net">- ecommerce-net</span>
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-ecommerce} -d ${POSTGRES_DB:-ecommerce_auth}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+
+  ms-auth:
+    build:
+      context: ./ms-auth
+      dockerfile: Dockerfile
+    container_name: ecommerce-ms-auth
+    restart: unless-stopped
+    environment:
+      <span class="port">PORT: 3001</span>
+      <span class="net">DB_HOST: auth-db</span>
+      <span class="port">DB_PORT: 5432</span>
+      DB_USER: ${POSTGRES_USER:-ecommerce}
+      DB_PASSWORD: ${POSTGRES_PASSWORD:-ecommerce_pass}
+      DB_NAME: ${POSTGRES_DB:-ecommerce_auth}
+      DB_SYNC: ${DB_SYNC:-true}
+      <span class="pool">DB_POOL_MAX: ${DB_POOL_MAX:-10}</span>
+      <span class="pool">DB_POOL_MIN: ${DB_POOL_MIN:-0}</span>
+      <span class="pool">DB_POOL_IDLE_TIMEOUT_MS: ${DB_POOL_IDLE_TIMEOUT_MS:-30000}</span>
+      <span class="pool">DB_POOL_CONNECTION_TIMEOUT_MS: ${DB_POOL_CONNECTION_TIMEOUT_MS:-5000}</span>
+      JWT_SECRET: ${JWT_SECRET:-dev_jwt_secret_change_me}
+      JWT_EXPIRES_IN_SECONDS: ${JWT_EXPIRES_IN_SECONDS:-3600}
+      CORS_ORIGIN: ${CORS_ORIGIN:-http://localhost:3000}
+    <span class="port">ports:</span>
+      <span class="port">- "${AUTH_PORT:-3001}:3001"</span>
+    depends_on:
+      auth-db:
+        condition: service_healthy
+    <span class="net">networks:</span>
+      <span class="net">- ecommerce-net</span>
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3001/health').then(r =&gt; process.exit(r.ok ? 0 : 1)).catch(() =&gt; process.exit(1))"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 20s
+
+  catalog-db:
+    image: docker.io/library/mongo:7
+    container_name: ecommerce-catalog-db
+    restart: unless-stopped
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: ${MONGO_USER:-ecommerce}
+      MONGO_INITDB_ROOT_PASSWORD: ${MONGO_PASSWORD:-ecommerce_pass}
+      MONGO_INITDB_DATABASE: ${MONGO_DB:-ecommerce_catalog}
+    <span class="port">ports:</span>
+      <span class="port">- "${MONGO_PORT:-27017}:27017"</span>
+    volumes:
+      - catalog-db-data:/data/db
+    <span class="net">networks:</span>
+      <span class="net">- ecommerce-net</span>
+    healthcheck:
+      test: ["CMD", "mongosh", "--quiet", "--eval", "db.adminCommand('ping').ok"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 20s
+
+  ms-catalog:
+    build:
+      context: ./ms-catalog
+      dockerfile: Dockerfile
+    container_name: ecommerce-ms-catalog
+    restart: unless-stopped
+    environment:
+      <span class="port">PORT: 3002</span>
+      <span class="net">MONGO_HOST: catalog-db</span>
+      <span class="port">MONGO_PORT: 27017</span>
+      MONGO_DB: ${MONGO_DB:-ecommerce_catalog}
+      MONGO_USER: ${MONGO_USER:-ecommerce}
+      MONGO_PASSWORD: ${MONGO_PASSWORD:-ecommerce_pass}
+      <span class="pool">MONGO_POOL_MAX: ${MONGO_POOL_MAX:-20}</span>
+      <span class="pool">MONGO_POOL_MIN: ${MONGO_POOL_MIN:-0}</span>
+      <span class="pool">MONGO_SERVER_SELECTION_TIMEOUT_MS: ${MONGO_SERVER_SELECTION_TIMEOUT_MS:-5000}</span>
+      <span class="pool">MONGO_CONNECT_TIMEOUT_MS: ${MONGO_CONNECT_TIMEOUT_MS:-10000}</span>
+      <span class="pool">MONGO_WAIT_QUEUE_TIMEOUT_MS: ${MONGO_WAIT_QUEUE_TIMEOUT_MS:-10000}</span>
+      CORS_ORIGIN: ${CORS_ORIGIN:-http://localhost:3000}
+    <span class="port">ports:</span>
+      <span class="port">- "${CATALOG_PORT:-3002}:3002"</span>
+    depends_on:
+      catalog-db:
+        condition: service_healthy
+    <span class="net">networks:</span>
+      <span class="net">- ecommerce-net</span>
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3002/health').then(r =&gt; process.exit(r.ok ? 0 : 1)).catch(() =&gt; process.exit(1))"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 20s
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+      args:
+        NEXT_PUBLIC_AUTH_API_URL: ${NEXT_PUBLIC_AUTH_API_URL:-http://localhost:3001}
+        NEXT_PUBLIC_CATALOG_API_URL: ${NEXT_PUBLIC_CATALOG_API_URL:-http://localhost:3002}
+    container_name: ecommerce-frontend
+    restart: unless-stopped
+    environment:
+      <span class="port">PORT: 3000</span>
+      HOSTNAME: 0.0.0.0
+      <span class="net">CATALOG_API_URL: http://ms-catalog:3002</span>
+    <span class="port">ports:</span>
+      <span class="port">- "${FRONTEND_PORT:-3000}:3000"</span>
+    depends_on:
+      ms-auth:
+        condition: service_healthy
+      ms-catalog:
+        condition: service_healthy
+    <span class="net">networks:</span>
+      <span class="net">- ecommerce-net</span>
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000').then(r =&gt; process.exit(r.ok ? 0 : 1)).catch(() =&gt; process.exit(1))"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+
+volumes:
+  auth-db-data:
+  catalog-db-data:
+
+<span class="net">networks:</span>
+  <span class="net">ecommerce-net:</span>
+    <span class="net">name: ecommerce-net</span>
+    <span class="net">driver: bridge</span></code></pre>
+
+  <h3>4.1 Cómo leer la red y los puertos</h3>
+  <table class="data">
+    <thead><tr><th style="width:40mm">Concepto</th><th>Dónde se ve</th><th>Efecto</th></tr></thead>
+    <tbody>
+      <tr><td>Red dedicada</td><td><span class="net"><code>networks: ecommerce-net</code></span> en cada servicio y en la raíz</td><td>Los contenedores se ven entre sí por nombre; el DNS interno resuelve los servicios.</td></tr>
+      <tr><td>Host interno</td><td><span class="net"><code>DB_HOST: auth-db</code></span>, <span class="net"><code>MONGO_HOST: catalog-db</code></span>, <span class="net"><code>CATALOG_API_URL: http://ms-catalog:3002</code></span></td><td>Comunicación sin IPs ni <code>localhost</code>.</td></tr>
+      <tr><td>Publicación</td><td><span class="port"><code>ports: "HOST:CONTENEDOR"</code></span></td><td>Expone al host; dentro de la red se usa el puerto del contenedor.</td></tr>
+      <tr><td>Orden de arranque</td><td><code>depends_on</code> + <code>condition: service_healthy</code></td><td>Las apps esperan a que su base esté saludable.</td></tr>
+      <tr><td>Salud</td><td><code>healthcheck</code> por servicio</td><td>Habilita <code>service_healthy</code> y la verificación de la demo.</td></tr>
+    </tbody>
+  </table>
+
+  <div class="warn small">
+    <span class="box-title">Cuidado con las variables de build</span>
+    <code>NEXT_PUBLIC_AUTH_API_URL</code> y <code>NEXT_PUBLIC_CATALOG_API_URL</code> se incrustan en el bundle del navegador
+    <strong>en tiempo de build</strong>. Si cambian, hay que reconstruir el frontend. En cambio, <code>CATALOG_API_URL</code>
+    es de ejecución y la usa el servidor de Next.js para hablar con <code>ms-catalog</code> dentro de la red.
+  </div>
+</div>
+
+<!-- ================= 5. PASOS ================= -->
+<div class="section">
+  <h2>5. Procedimiento paso a paso para levantar la red</h2>
+
+  <div class="step">
+    <span class="n">Paso 1</span><span class="t">Construir imágenes y levantar la red</span>
+    <pre><code>podman-compose up -d --build
+# alternativa: podman compose up -d --build</code></pre>
+    <p>Compose crea la red <code>ecommerce-net</code>, construye las imágenes de <code>frontend</code>, <code>ms-auth</code> y <code>ms-catalog</code>, levanta las bases y luego los servicios respetando <code>depends_on</code> y los healthchecks. La primera ejecución tarda varios minutos.</p>
+  </div>
+
+  <div class="step">
+    <span class="n">Paso 2</span><span class="t">Verificar estado y pertenencia a la red</span>
+    <pre><code>podman-compose ps
+podman network inspect ecommerce-net</code></pre>
+    <p class="small muted">Resultado esperado: los 5 contenedores en estado <code>healthy</code> y todos listados como miembros de <code>ecommerce-net</code>.</p>
+  </div>
+
+  <div class="step">
+    <span class="n">Paso 3</span><span class="t">Sembrar datos de demostración</span>
+    <pre><code>chmod +x scripts/seed.sh
+./scripts/seed.sh</code></pre>
+    <p class="small muted">El script ejecuta <code>node dist/seed.js</code> dentro de <code>ms-auth</code> y <code>ms-catalog</code>. Crea 5 usuarios (1 ADMIN, 4 CLIENT) y 12 productos. Es idempotente para usuarios/productos, pero reinicia las ventas.</p>
+  </div>
+
+  <div class="step">
+    <span class="n">Paso 4</span><span class="t">Comprobar conectividad y funcionamiento</span>
+    <pre><code>curl -fsS http://localhost:3001/health
+curl -fsS http://localhost:3002/health
+curl -fsS http://localhost:3002/products | head -c 200
+curl -fsS -o /dev/null -w 'frontend=%{http_code}\n' http://localhost:3000/
+
+# Login admin: prueba ms-auth → auth-db por la red
+curl -sS -X POST http://localhost:3001/auth/login \
+  -H 'Content-Type: application/json' \
+  -d '{"email":"admin@novatech.com","password":"Admin123!"}'</code></pre>
+    <p>La respuesta del login debe incluir <code>access_token</code> y <code>user.role = "ADMIN"</code>. Es evidencia de que el microservicio alcanza PostgreSQL a través de la red y usa su pool.</p>
+  </div>
+
+  <div class="step">
+    <span class="n">Paso 5</span><span class="t">Abrir la tienda</span>
+    <p>Navegar a <a href="http://localhost:3000">http://localhost:3000</a>, iniciar sesión con <strong>admin@novatech.com / Admin123!</strong> y realizar una compra de prueba (se descuenta stock y se registra la venta).</p>
+  </div>
+
+  <div class="step">
+    <span class="n">Paso 6</span><span class="t">Apagar sin perder datos</span>
+    <pre><code>podman-compose down        # conserva volúmenes
+# podman-compose down -v   # destructivo: borra las bases</code></pre>
+  </div>
+
+  <div class="ok">
+    <span class="box-title">Evidencia rápida para la clase</span>
+    <code>podman ps</code> muestra los 5 servicios <em>healthy</em>; <code>podman network inspect ecommerce-net</code> muestra los contenedores unidos a la red; los endpoints <code>/health</code>, <code>/products</code> y el login responden correctamente.
+  </div>
+</div>
+
+<!-- ================= 6. POOLS ================= -->
+<div class="section">
+  <h2>6. Pools de conexión: ubicación y evidencia</h2>
+
+  <p>Cada microservicio mantiene su propio pool hacia su base, parametrizado por variables de entorno. Aquí se indica <strong>dónde está configurado</strong> y cómo comprobar que funciona. Los fragmentos muestran solo la configuración de conexión y pool, no la lógica de la aplicación.</p>
+
+  <h3>6.1 <code>ms-auth</code> — PostgreSQL (TypeORM / pg)</h3>
+  <p>Archivo: <code>ms-auth/src/app.module.ts</code>, dentro de <code>TypeOrmModule.forRootAsync</code>. El host se resuelve por nombre de servicio (<code>auth-db</code> en Compose) y el pool se define en <code>extra</code>.</p>
+  <pre><code>// ms-auth/src/app.module.ts (extracto de configuración)
+host: config.get&lt;string&gt;('DB_HOST', 'localhost'),           // en compose: <span class="net">auth-db</span>
+port: Number(config.get&lt;string&gt;('DB_PORT', '5432')),
+
+<span class="pool">extra: {
+  max: Number(config.get&lt;string&gt;('DB_POOL_MAX', '10')),
+  min: Number(config.get&lt;string&gt;('DB_POOL_MIN', '0')),
+  idleTimeoutMillis: Number(
+    config.get&lt;string&gt;('DB_POOL_IDLE_TIMEOUT_MS', '30000'),
+  ),
+  connectionTimeoutMillis: Number(
+    config.get&lt;string&gt;('DB_POOL_CONNECTION_TIMEOUT_MS', '5000'),
+  ),
+},</span></code></pre>
+  <p class="small muted">Variables: <code>DB_POOL_MAX</code>, <code>DB_POOL_MIN</code>, <code>DB_POOL_IDLE_TIMEOUT_MS</code>, <code>DB_POOL_CONNECTION_TIMEOUT_MS</code> (definidas en <code>.env</code> y mapeadas en Compose).</p>
+
+  <h3>6.2 <code>ms-catalog</code> — MongoDB (Mongoose)</h3>
+  <p>Archivo: <code>ms-catalog/src/app.module.ts</code>. La URI se construye con <code>MONGO_HOST</code> (<code>catalog-db</code> en Compose) y el pool se configura en las opciones de <code>MongooseModule.forRootAsync</code>.</p>
+  <pre><code>// ms-catalog/src/app.module.ts (extracto de configuración)
+const host = config.get&lt;string&gt;('MONGO_HOST', 'localhost');  // en compose: <span class="net">catalog-db</span>
+const port = config.get&lt;string&gt;('MONGO_PORT', '27017');
+// ... se construye mongodb://usuario:clave@host:puerto/bd?authSource=admin
+
+<span class="pool">uri: buildMongoUri(config),
+maxPoolSize: Number(config.get&lt;string&gt;('MONGO_POOL_MAX', '20')),
+minPoolSize: Number(config.get&lt;string&gt;('MONGO_POOL_MIN', '0')),
+serverSelectionTimeoutMS: Number(
+  config.get&lt;string&gt;('MONGO_SERVER_SELECTION_TIMEOUT_MS', '5000'),
+),
+connectTimeoutMS: Number(
+  config.get&lt;string&gt;('MONGO_CONNECT_TIMEOUT_MS', '10000'),
+),
+waitQueueTimeoutMS: Number(
+  config.get&lt;string&gt;('MONGO_WAIT_QUEUE_TIMEOUT_MS', '10000'),
+),</span></code></pre>
+  <p class="small muted">Variables: <code>MONGO_POOL_MAX</code>, <code>MONGO_POOL_MIN</code>, <code>MONGO_SERVER_SELECTION_TIMEOUT_MS</code>, <code>MONGO_CONNECT_TIMEOUT_MS</code>, <code>MONGO_WAIT_QUEUE_TIMEOUT_MS</code>.</p>
+
+  <h3>6.3 Evidencia de que los pools funcionan</h3>
+  <p>Las operaciones de la demo (seed, listado de productos, login) usan conexiones del pool. Además, se puede inspeccionar la actividad en cada base:</p>
+  <pre><code># Conexiones/actividad en PostgreSQL (servicio y pool de ms-auth)
+podman exec -it ecommerce-auth-db psql -U ecommerce -d ecommerce_auth -c \
+  "select state, count(*) from pg_stat_activity group by state;"
+
+# Conexiones en MongoDB (servicio y pool de ms-catalog)
+podman exec -it ecommerce-catalog-db mongosh --quiet \
+  -u ecommerce -p ecommerce_pass --authenticationDatabase admin \
+  --eval "db.serverStatus().connections"</code></pre>
+
+  <table class="data">
+    <thead><tr><th>Prueba</th><th>Qué demuestra</th><th>Resultado esperado</th></tr></thead>
+    <tbody>
+      <tr><td><code>podman-compose ps</code></td><td>Servicios operativos y saludables</td><td>5 contenedores <em>healthy</em></td></tr>
+      <tr><td><code>GET /products</code></td><td><code>ms-catalog</code> consulta MongoDB por la red</td><td>Listado con 12 productos tras el seed</td></tr>
+      <tr><td><code>POST /auth/login</code></td><td><code>ms-auth</code> consulta PostgreSQL por la red</td><td><code>access_token</code> y rol <code>ADMIN</code></td></tr>
+      <tr><td><code>pg_stat_activity</code> / <code>serverStatus().connections</code></td><td>Existen conexiones activas del pool</td><td>Conexiones del servicio y de la inspección</td></tr>
+    </tbody>
+  </table>
+
+  <div class="note small">
+    <span class="box-title">Para la explicación</span>
+    El pool evita abrir una conexión nueva por cada petición: las reutiliza hasta <code>MAX</code>, las mantiene inactivas hasta <code>IDLE_TIMEOUT</code> y limita la espera con <code>CONNECTION_TIMEOUT</code>. Si el pool supera <code>max_connections</code> del motor, aparecen errores de “connection slots”; por eso los valores por defecto son conservadores.
+  </div>
+</div>
+
+<!-- ================= 7. ACTIONS ================= -->
+<div class="section">
+  <h2>7. GitHub Actions: CI y merge manual</h2>
+
+  <p>Se definen dos workflows en <code>.github/workflows/</code>. El primero valida la construcción y la integración real sobre la red Podman; el segundo permite integrar una rama en <code>main</code> sin depender de la interfaz de Pull Requests.</p>
+
+  <h3>7.1 CI — <code>.github/workflows/ci.yml</code></h3>
+
+  <pre><code>name: CI - Contenedores y red Podman
+
+on:
+  pull_request:
+    branches: [main]          # valida PRs hacia main
+  push:
+    branches: ['**']          # valida pushes (incluye el merge a main)
+  workflow_dispatch:          # ejecución manual desde la pestaña Actions
+
+permissions:
+  contents: read
+
+jobs:
+  build-images:
+    name: Build imagen (${{ matrix.service }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - service: frontend
+            context: ./frontend
+            build_args: true   # NEXT_PUBLIC_* se fijan en tiempo de build
+          - service: ms-auth
+            context: ./ms-auth
+            build_args: false
+          - service: ms-catalog
+            context: ./ms-catalog
+            build_args: false
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+
+      - name: Verificar Podman
+        run: podman --version
+
+      - name: Construir imagen
+        shell: bash
+        run: |
+          set -euo pipefail
+          args=()
+          if [ "${{ matrix.build_args }}" = "true" ]; then
+            args+=(--build-arg NEXT_PUBLIC_AUTH_API_URL=http://localhost:3001)
+            args+=(--build-arg NEXT_PUBLIC_CATALOG_API_URL=http://localhost:3002)
+          fi
+          podman build "${args[@]}" -t "novatech-${{ matrix.service }}:ci" "${{ matrix.context }}"
+
+  integration-smoke:
+    name: Integración (compose + red ecommerce-net)
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    needs: build-images
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+
+      - name: Instalar Podman y podman-compose
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y podman python3-pip
+          python3 -m pip install --user --break-system-packages podman-compose \
+            || python3 -m pip install --user podman-compose \
+            || sudo apt-get install -y podman-compose
+          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+          podman --version
+
+      - name: Resolver comando de Compose
+        id: compose
+        shell: bash
+        run: |
+          if command -v podman-compose &gt;/dev/null 2&gt;&amp;1; then
+            echo "cmd=podman-compose" &gt;&gt; "$GITHUB_OUTPUT"
+          elif podman compose version &gt;/dev/null 2&gt;&amp;1; then
+            echo "cmd=podman compose" &gt;&gt; "$GITHUB_OUTPUT"
+          else
+            echo "::error::No hay proveedor de compose disponible"
+            exit 1
+          fi
+
+      - name: Preparar .env de CI
+        run: cp .env.example .env
+
+      - name: Levantar stack con la red ecommerce-net
+        run: |
+          export PATH="$HOME/.local/bin:$PATH"
+          ${{ steps.compose.outputs.cmd }} up -d --build
+
+      - name: Esperar servicios healthy
+        shell: bash
+        run: |
+          set -uo pipefail
+          containers="ecommerce-auth-db ecommerce-catalog-db ecommerce-ms-auth ecommerce-ms-catalog ecommerce-frontend"
+          for i in $(seq 1 48); do
+            healthy=0
+            total=0
+            for c in $containers; do
+              total=$((total + 1))
+              st=$(podman inspect --format '{{if .State.Health}}{{.State.Health.Status}}{{else}}{{.State.Status}}{{end}}' "$c" 2&gt;/dev/null || echo "missing")
+              echo "  $c: $st"
+              if [ "$st" = "healthy" ]; then
+                healthy=$((healthy + 1))
+              fi
+            done
+            echo "Intento $i: $healthy/$total healthy"
+            if [ "$healthy" -eq "$total" ]; then
+              echo "Todos los servicios están healthy"
+              exit 0
+            fi
+            sleep 5
+          done
+          echo "::error::Timeout esperando servicios healthy"
+          podman ps -a
+          exit 1
+
+      - name: Sembrar datos (dentro de los contenedores)
+        run: |
+          podman exec ecommerce-ms-auth node dist/seed.js
+          podman exec ecommerce-ms-catalog node dist/seed.js
+
+      - name: Smoke tests (health, catálogo y login)
+        shell: bash
+        run: |
+          set -euo pipefail
+          curl -fsS http://localhost:3001/health; echo
+          curl -fsS http://localhost:3002/health; echo
+          curl -fsS -o /dev/null -w 'frontend=%{http_code}\n' http://localhost:3000/
+
+          products=$(curl -fsS http://localhost:3002/products)
+          echo "$products" | head -c 300; echo
+          count=$(echo "$products" | grep -o '"nombre"' | wc -l)
+          echo "Productos encontrados: $count"
+          [ "$count" -ge 1 ]
+
+          token=$(curl -fsS -X POST http://localhost:3001/auth/login \
+            -H 'Content-Type: application/json' \
+            -d '{"email":"admin@novatech.com","password":"Admin123!"}' \
+            | python3 -c 'import json,sys; print(json.load(sys.stdin)["access_token"])')
+          [ -n "$token" ]
+          echo "Smoke tests OK: health + catálogo + login"
+
+      - name: Mostrar logs en caso de fallo
+        if: failure()
+        run: |
+          export PATH="$HOME/.local/bin:$PATH"
+          ${{ steps.compose.outputs.cmd }} ps || true
+          ${{ steps.compose.outputs.cmd }} logs --tail 150 || true
+
+      - name: Apagar y limpiar
+        if: always()
+        run: |
+          export PATH="$HOME/.local/bin:$PATH"
+          ${{ steps.compose.outputs.cmd }} down -v || true</code></pre>
+
+  <h3>7.2 Qué hace cada parte del CI</h3>
+  <table class="data">
+    <thead><tr><th style="width:46mm">Elemento</th><th>Propósito</th></tr></thead>
+    <tbody>
+      <tr><td><code>on.pull_request</code> / <code>on.push</code></td><td>Ejecuta el CI en Pull Requests hacia <code>main</code> y en cualquier push (incluido el merge).</td></tr>
+      <tr><td><code>workflow_dispatch</code></td><td>Permite lanzar el CI manualmente para la demo, sin necesidad de un PR.</td></tr>
+      <tr><td>Matriz <code>build-images</code></td><td>Construye en paralelo las 3 imágenes con Podman. Para el frontend pasa los <code>--build-arg</code> obligatorios. Detecta fallos de Containerfile o compilación.</td></tr>
+      <tr><td><code>needs: build-images</code></td><td>La integración solo corre si las imágenes se construyeron correctamente.</td></tr>
+      <tr><td>Instalación de Podman/Compose</td><td>Asegura las herramientas en el runner y resuelve el comando disponible (<code>podman-compose</code> o <code>podman compose</code>).</td></tr>
+      <tr><td><code>cp .env.example .env</code> + <code>up -d --build</code></td><td>Reproduce el entorno real: crea <code>ecommerce-net</code>, aplica DNS por servicio, puertos, volúmenes y healthchecks.</td></tr>
+      <tr><td>Espera <em>healthy</em></td><td>Consulta el estado de salud de los 5 contenedores por nombre; evita probar antes de tiempo.</td></tr>
+      <tr><td>Seed + smoke tests</td><td>Siembra datos y valida <code>/health</code>, frontend, catálogo y login. Demuestra la conectividad a las bases a través de la red.</td></tr>
+      <tr><td>Logs en fallo y <code>down -v</code> en <code>always</code></td><td>Facilita el diagnóstico y limpia los recursos del runner siempre.</td></tr>
+    </tbody>
+  </table>
+
+  <h3>7.3 Merge manual — <code>.github/workflows/merge-to-main.yml</code></h3>
+  <p>Útil cuando hay un único contribuyente o si el Pull Request no se llega a completar durante la demo. Se ejecuta a mano y deja el merge en <code>main</code>, lo que a su vez dispara el CI por <code>push</code>.</p>
+
+  <pre><code>name: Merge manual a main
+
+on:
+  workflow_dispatch:
+    inputs:
+      source_branch:
+        description: 'Rama origen a integrar en main'
+        required: true
+        default: 'demo/ci-integration'
+      target_branch:
+        description: 'Rama destino'
+        required: true
+        default: 'main'
+
+permissions:
+  contents: write   # necesario para empujar el commit de merge
+
+jobs:
+  merge:
+    name: Merge ${{ inputs.source_branch }} -&gt; ${{ inputs.target_branch }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Validar ramas
+        run: |
+          if [ "${{ inputs.source_branch }}" = "${{ inputs.target_branch }}" ]; then
+            echo "::error::La rama origen y la rama destino deben ser distintas"
+            exit 1
+          fi
+
+      - name: Checkout de la rama destino (historial completo)
+        uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+          ref: ${{ inputs.target_branch }}
+
+      - name: Configurar Git
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+      - name: Merge sin fast-forward
+        run: |
+          git fetch origin "${{ inputs.source_branch }}"
+          git merge --no-ff "origin/${{ inputs.source_branch }}" \
+            -m "Merge branch '${{ inputs.source_branch }}' into ${{ inputs.target_branch }}"
+
+      - name: Push a la rama destino
+        run: git push origin "HEAD:${{ inputs.target_branch }}"</code></pre>
+
+  <table class="data">
+    <thead><tr><th style="width:46mm">Elemento</th><th>Propósito</th></tr></thead>
+    <tbody>
+      <tr><td><code>workflow_dispatch.inputs</code></td><td>Permite elegir la rama origen y destino al lanzarlo manualmente.</td></tr>
+      <tr><td><code>permissions.contents: write</code></td><td>Autoriza al <code>GITHUB_TOKEN</code> a publicar el commit de merge.</td></tr>
+      <tr><td><code>fetch-depth: 0</code></td><td>Clona el historial completo para poder fusionar.</td></tr>
+      <tr><td><code>git merge --no-ff</code></td><td>Crea un commit de merge explícito (visible en el historial).</td></tr>
+      <tr><td><code>git push</code></td><td>Publica el resultado en la rama destino y dispara el CI por push.</td></tr>
+    </tbody>
+  </table>
+
+  <div class="note small">
+    <span class="box-title">Si <code>main</code> está protegida</span>
+    El push del bot puede rechazarse por reglas de protección. Para la demo, permitir el bypass del bot o desactivar temporalmente la regla; alternativamente, usar el merge por Pull Request.
+  </div>
+</div>
+
+<!-- ================= 8. DEMO GIT ================= -->
+<div class="section">
+  <h2>8. Demostración Git: rama, commit, PR y merge</h2>
+
+  <p>Se necesita código commiteado en una rama para que el CI tenga algo que validar y para poder integrarlo en <code>main</code>. La rama de trabajo es <code>demo/ci-integration</code>.</p>
+
+  <div class="step">
+    <span class="n">Paso 1</span><span class="t">Crear la rama y commitear</span>
+    <pre><code>git checkout -b demo/ci-integration
+git add .github/workflows docs
+git commit -m "ci/docs: workflows de integración Podman y guía de red"
+git push -u origin demo/ci-integration</code></pre>
+    <p class="small muted">El push es necesario para que GitHub Actions vea la rama y ejecute el CI.</p>
+  </div>
+
+  <div class="step">
+    <span class="n">Paso 2 · Opción A</span><span class="t">Pull Request y merge desde la interfaz</span>
+    <ol>
+      <li>Abrir un Pull Request de <code>demo/ci-integration</code> hacia <code>main</code>.</li>
+      <li>Verificar que el workflow <strong>CI - Contenedores y red Podman</strong> se ejecute por el evento <code>pull_request</code> y termine en verde.</li>
+      <li>Hacer merge del PR. El push a <code>main</code> volverá a disparar el CI.</li>
+    </ol>
+  </div>
+
+  <div class="step">
+    <span class="n">Paso 2 · Opción B</span><span class="t">Merge manual con GitHub Actions (respaldo)</span>
+    <ol>
+      <li>Ir a <em>Actions → Merge manual a main → Run workflow</em>.</li>
+      <li>Indicar <code>source_branch = demo/ci-integration</code> y <code>target_branch = main</code>.</li>
+      <li>Ejecutar. El workflow fusiona y hace push a <code>main</code>, disparando el CI.</li>
+    </ol>
+    <p class="small muted">Esta opción existe justamente para el caso de un único contribuyente o si el PR no llega a completarse.</p>
+  </div>
+
+  <div class="step">
+    <span class="n">Paso 3</span><span class="t">Ejecución manual del CI (respaldo adicional)</span>
+    <p>Desde <em>Actions → CI - Contenedores y red Podman → Run workflow</em> se puede lanzar el CI sobre la rama que se elija. Esto permite mostrar build + red <code>ecommerce-net</code> + smoke tests incluso sin PR.</p>
+  </div>
+
+  <div class="ok small">
+    <span class="box-title">Guion sugerido</span>
+    1) Mostrar el stack local y la red. 2) Hacer el commit/push y abrir el PR: enseñar el CI construyendo imágenes y levantando la red. 3) Mergear (por PR o por el action manual) y mostrar el CI disparado por <code>push</code>. 4) Cerrar con la verificación de la app.
+  </div>
+</div>
+
+<!-- ================= 9. TROUBLESHOOTING ================= -->
+<div class="section">
+  <h2>9. Problemas frecuentes y solución</h2>
+
+  <table class="data">
+    <thead><tr><th style="width:52mm">Síntoma</th><th>Causa</th><th>Solución</th></tr></thead>
+    <tbody>
+      <tr><td><code>podman-compose: command not found</code></td><td>No instalado</td><td>Usar <code>podman compose</code> o instalar el paquete.</td></tr>
+      <tr><td><code>container name already in use</code></td><td>Contenedor previo</td><td><code>podman rm -f ecommerce-frontend ecommerce-ms-auth ecommerce-ms-catalog</code> y reintentar.</td></tr>
+      <tr><td><code>dependent containers must be removed</code></td><td>Orden de borrado</td><td>Borrar primero <code>ecommerce-frontend</code>.</td></tr>
+      <tr><td><code>ENOTFOUND auth-db</code></td><td>Contenedor fuera de la red</td><td>Verificar <code>networks: [ecommerce-net]</code>.</td></tr>
+      <tr><td><code>ECONNREFUSED</code> al inicio</td><td>Base aún no lista</td><td>Esperar el healthcheck; no saltarse <code>service_healthy</code>.</td></tr>
+      <tr><td>Puerto en uso</td><td>Otro servicio local</td><td>Cambiar <code>*_PORT</code> en <code>.env</code>.</td></tr>
+      <tr><td><code>remaining connection slots reserved</code></td><td>Pools &gt; <code>max_connections</code></td><td>Bajar <code>DB_POOL_MAX</code>.</td></tr>
+      <tr><td>Frontend sin estilos</td><td>Build incompleto o variable de build</td><td><code>podman-compose build --no-cache frontend</code>.</td></tr>
+      <tr><td>Login falla desde otra PC</td><td><code>CORS_ORIGIN</code> o <code>NEXT_PUBLIC_*</code> con <code>localhost</code></td><td>Reconstruir con la IP/dominio reales.</td></tr>
+      <tr><td><code>scripts/seed.sh: bad interpreter</code></td><td>CRLF (clonado en Windows)</td><td><code>dos2unix scripts/seed.sh</code> o <code>git config core.autocrlf input</code>.</td></tr>
+    </tbody>
+  </table>
+
+  <div class="note small">
+    <span class="box-title">En el CI</span>
+    El workflow muestra los logs del stack automáticamente si algo falla y siempre ejecuta <code>down -v</code> al final. Si el runner no tiene proveedor de compose, el paso “Resolver comando de Compose” falla con un mensaje explícito.
+  </div>
+</div>
+
+<!-- ================= 10. DEPLOY ================= -->
+<div class="section">
+  <h2>10. Despliegue (opcional, si hay tiempo)</h2>
+
+  <p>La demo se centra en la red y el CI. Si sobra tiempo, estas son las dos rutas coherentes con lo mostrado:</p>
+
+  <table class="data">
+    <thead><tr><th style="width:40mm">Opción</th><th>Qué se hace</th><th>Aporte didáctico</th></tr></thead>
+    <tbody>
+      <tr>
+        <td><strong>VM + Podman Compose</strong> (recomendada para SO)</td>
+        <td>VM Linux gratuita: clonar repo, crear <code>.env</code> con URLs/CORS públicos, <code>podman compose up -d --build</code> y seed. Se expone 3000–3002; no se exponen las bases. Misma red <code>ecommerce-net</code> y volúmenes.</td>
+        <td>Conserva contenedores, red bridge, DNS por servicio y healthchecks también en el servidor.</td>
+      </tr>
+      <tr>
+        <td><strong>PaaS Docker + bases gestionadas</strong></td>
+        <td>3 servicios web (Render/Koyeb u otro) + PostgreSQL gestionado + MongoDB Atlas M0. Requiere <code>MONGO_URI</code>, <code>DB_*</code>, <code>CORS_ORIGIN</code>, <code>CATALOG_API_URL</code> de runtime y reconstruir el frontend con <code>NEXT_PUBLIC_*</code> públicos.</td>
+        <td>Contrasta la red interna de Podman con servicios y URLs gestionadas (SSL, allowlist, cold starts).</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <div class="warn small">
+    <span class="box-title">Puntos a cuidar si se despliega</span>
+    Las <code>NEXT_PUBLIC_*</code> se fijan en build (reconstruir si cambian las URLs); el Postgres gestionado puede exigir SSL y el código de <code>ms-auth</code> no lo configura explícitamente; en Atlas hay que permitir la red de los servicios; los planes gratuitos pueden dormir los servicios. No usar contenedores de base efímeros para datos persistentes.
+  </div>
+</div>
+
+<!-- ================= 11. CHECKLIST ================= -->
+<div class="section tight">
+  <h2>11. Checklist de la demo</h2>
+
+  <table class="data">
+    <thead><tr><th style="width:12mm">✔</th><th>Verificación</th></tr></thead>
+    <tbody>
+      <tr><td>☐</td><td>Podman y Compose disponibles; <code>.env</code> creado.</td></tr>
+      <tr><td>☐</td><td><code>podman-compose up -d --build</code> completado sin errores.</td></tr>
+      <tr><td>☐</td><td>Los 5 contenedores aparecen <em>healthy</em> en <code>podman-compose ps</code>.</td></tr>
+      <tr><td>☐</td><td><code>podman network inspect ecommerce-net</code> muestra los 5 contenedores.</td></tr>
+      <tr><td>☐</td><td>Seed ejecutado: 5 usuarios y 12 productos.</td></tr>
+      <tr><td>☐</td><td><code>/health</code> de ambos backends responde <code>{"status":"ok"}</code>.</td></tr>
+      <tr><td>☐</td><td><a href="http://localhost:3000">http://localhost:3000</a> carga; login admin y compra funcionan.</td></tr>
+      <tr><td>☐</td><td>Rama <code>demo/ci-integration</code> creada con commit y push.</td></tr>
+      <tr><td>☐</td><td>CI en verde por <code>pull_request</code> (o ejecución manual).</td></tr>
+      <tr><td>☐</td><td>Merge a <code>main</code> realizado (PR o action manual) y CI disparado por <code>push</code>.</td></tr>
+      <tr><td>☐</td><td>Evidencia de pools: <code>pg_stat_activity</code> y <code>serverStatus().connections</code>.</td></tr>
+      <tr><td>☐</td><td>Despliegue presentado como plan (o realizado) según el tiempo disponible.</td></tr>
+    </tbody>
+  </table>
+
+  <div class="lead">
+    <span class="box-title">Cierre conceptual</span>
+    El mismo contenedor y la misma red <code>ecommerce-net</code> que se ven en local son los que se validan automáticamente en GitHub Actions.
+    El CI no simula la integración: <strong>levanta la red real</strong>, siembra datos y comprueba la comunicación por nombres de servicio.
+    Ese es el puente entre “funciona en mi máquina” y un despliegue reproducible.
+  </div>
+
+  <footer class="final">
+    Documento de apoyo para el taller de Sistemas Operativos. Contiene Containerfiles, definición de la red y los puertos,
+    ubicación de los pools de conexión y los workflows de CI y merge manual. El despliegue queda como plan opcional.
+  </footer>
+</div>
+
+</body>
+</html>
