@@ -30,7 +30,7 @@ jobs:
             build_args: false
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
 
       - name: Verificar Podman
         run: podman --version
@@ -53,7 +53,7 @@ jobs:
     needs: build-images
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
 
       - name: Instalar Podman y podman-compose
         run: |
