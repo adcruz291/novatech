@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256" role="img" aria-label="NovaTech">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0b2b45"/>
+      <stop offset="100%" stop-color="#123f63"/>
+    </linearGradient>
+    <linearGradient id="accent" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#14b8a6"/>
+      <stop offset="100%" stop-color="#2dd4bf"/>
+    </linearGradient>
+  </defs>
+
+  <rect width="256" height="256" rx="56" fill="url(#bg)"/>
+
+  <!-- Tres "contenedores" apilados -->
+  <g stroke="url(#accent)" stroke-width="4" fill="#0f3b5c">
+    <rect x="46" y="58" width="164" height="38" rx="10"/>
+    <rect x="46" y="109" width="164" height="38" rx="10"/>
+    <rect x="46" y="160" width="164" height="38" rx="10"/>
+  </g>
+
+  <!-- Indicadores -->
+  <g fill="url(#accent)">
+    <circle cx="66" cy="77" r="6"/>
+    <circle cx="66" cy="128" r="6"/>
+    <circle cx="66" cy="179" r="6"/>
+  </g>
+
+  <!-- Líneas de datos -->
+  <g stroke="#cfe3f2" stroke-width="5" stroke-linecap="round" opacity="0.9">
+    <line x1="88" y1="77" x2="150" y2="77"/>
+    <line x1="88" y1="128" x2="176" y2="128"/>
+    <line x1="88" y1="179" x2="132" y2="179"/>
+  </g>
+
+  <!-- Punto de red -->
+  <circle cx="186" cy="77" r="5" fill="#2dd4bf"/>
+  <circle cx="186" cy="179" r="5" fill="#2dd4bf"/>
+</svg>
