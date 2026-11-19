@@ -1,5 +1,7 @@
 # NovaTech — E-commerce con microservicios
 
+[![CI - Contenedores y red Podman](https://github.com/adcruz291/novatech/actions/workflows/ci.yml/badge.svg)](https://github.com/adcruz291/novatech/actions/workflows/ci.yml)
+
 Tienda de tecnología de demostración construida con **NestJS**, **PostgreSQL**,
 **MongoDB**, **Next.js** y orquestada con **Podman Compose**.
 
