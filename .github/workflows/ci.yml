@@ -1,0 +1,153 @@
+name: CI - Contenedores y red Podman
+
+on:
+  pull_request:
+    branches: [main]          # valida PRs hacia main
+  push:
+    branches: ['**']          # valida pushes (incluye el merge a main)
+  workflow_dispatch:          # ejecución manual desde la pestaña Actions
+
+permissions:
+  contents: read
+
+jobs:
+  build-images:
+    name: Build imagen (${{ matrix.service }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - service: frontend
+            context: ./frontend
+            build_args: true   # NEXT_PUBLIC_* se fijan en tiempo de build
+          - service: ms-auth
+            context: ./ms-auth
+            build_args: false
+          - service: ms-catalog
+            context: ./ms-catalog
+            build_args: false
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Verificar Podman
+        run: podman --version
+
+      - name: Construir imagen
+        shell: bash
+        run: |
+          set -euo pipefail
+          args=()
+          if [ "${{ matrix.build_args }}" = "true" ]; then
+            args+=(--build-arg NEXT_PUBLIC_AUTH_API_URL=http://localhost:3001)
+            args+=(--build-arg NEXT_PUBLIC_CATALOG_API_URL=http://localhost:3002)
+          fi
+          podman build "${args[@]}" -t "novatech-${{ matrix.service }}:ci" "${{ matrix.context }}"
+
+  integration-smoke:
+    name: Integración (compose + red ecommerce-net)
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    needs: build-images
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Instalar Podman y podman-compose
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y podman python3-pip
+          python3 -m pip install --user --break-system-packages podman-compose \
+            || python3 -m pip install --user podman-compose \
+            || sudo apt-get install -y podman-compose
+          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+          podman --version
+
+      - name: Resolver comando de Compose
+        id: compose
+        shell: bash
+        run: |
+          if command -v podman-compose >/dev/null 2>&1; then
+            echo "cmd=podman-compose" >> "$GITHUB_OUTPUT"
+          elif podman compose version >/dev/null 2>&1; then
+            echo "cmd=podman compose" >> "$GITHUB_OUTPUT"
+          else
+            echo "::error::No hay proveedor de compose disponible"
+            exit 1
+          fi
+
+      - name: Preparar .env de CI
+        run: cp .env.example .env
+
+      - name: Levantar stack con la red ecommerce-net
+        run: |
+          export PATH="$HOME/.local/bin:$PATH"
+          ${{ steps.compose.outputs.cmd }} up -d --build
+
+      - name: Esperar servicios healthy
+        shell: bash
+        run: |
+          set -uo pipefail
+          containers="ecommerce-auth-db ecommerce-catalog-db ecommerce-ms-auth ecommerce-ms-catalog ecommerce-frontend"
+          for i in $(seq 1 48); do
+            healthy=0
+            total=0
+            for c in $containers; do
+              total=$((total + 1))
+              st=$(podman inspect --format '{{if .State.Health}}{{.State.Health.Status}}{{else}}{{.State.Status}}{{end}}' "$c" 2>/dev/null || echo "missing")
+              echo "  $c: $st"
+              if [ "$st" = "healthy" ]; then
+                healthy=$((healthy + 1))
+              fi
+            done
+            echo "Intento $i: $healthy/$total healthy"
+            if [ "$healthy" -eq "$total" ]; then
+              echo "Todos los servicios están healthy"
+              exit 0
+            fi
+            sleep 5
+          done
+          echo "::error::Timeout esperando servicios healthy"
+          podman ps -a
+          exit 1
+
+      - name: Sembrar datos (dentro de los contenedores)
+        run: |
+          podman exec ecommerce-ms-auth node dist/seed.js
+          podman exec ecommerce-ms-catalog node dist/seed.js
+
+      - name: Smoke tests (health, catálogo y login)
+        shell: bash
+        run: |
+          set -euo pipefail
+          curl -fsS http://localhost:3001/health; echo
+          curl -fsS http://localhost:3002/health; echo
+          curl -fsS -o /dev/null -w 'frontend=%{http_code}\n' http://localhost:3000/
+
+          products=$(curl -fsS http://localhost:3002/products)
+          echo "$products" | head -c 300; echo
+          count=$(echo "$products" | grep -o '"nombre"' | wc -l)
+          echo "Productos encontrados: $count"
+          [ "$count" -ge 1 ]
+
+          token=$(curl -fsS -X POST http://localhost:3001/auth/login \
+            -H 'Content-Type: application/json' \
+            -d '{"email":"admin@novatech.com","password":"Admin123!"}' \
+            | python3 -c 'import json,sys; print(json.load(sys.stdin)["access_token"])')
+          [ -n "$token" ]
+          echo "Smoke tests OK: health + catálogo + login"
+
+      - name: Mostrar logs en caso de fallo
+        if: failure()
+        run: |
+          export PATH="$HOME/.local/bin:$PATH"
+          ${{ steps.compose.outputs.cmd }} ps || true
+          ${{ steps.compose.outputs.cmd }} logs --tail 150 || true
+
+      - name: Apagar y limpiar
+        if: always()
+        run: |
+          export PATH="$HOME/.local/bin:$PATH"
+          ${{ steps.compose.outputs.cmd }} down -v || true
